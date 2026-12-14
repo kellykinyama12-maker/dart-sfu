@@ -7,20 +7,21 @@ import 'dart:io';
 
 import 'package:pure_dart_webrtc/webrtc/webrtc.dart';
 
+import 'media_port.dart';
 import 'peer.dart';
 import 'session.dart';
 
 /// Configuration for the WebRTC transports the SFU creates.
 ///
-/// Phase 1 only honours [bindAddress], [rtpBasePort], and [announceAddress].
-/// Later phases will surface ICE timeouts, TURN, simulcast policy, etc.
 class WebRTCTransportConfig {
-  /// Address every UDP transport binds on.
+  /// Address the media socket binds on.
   final InternetAddress bindAddress;
 
-  /// First UDP port to allocate. Each new peer transport (publisher and
-  /// subscriber are separate transports) uses [rtpBasePort] + N.
-  final int rtpBasePort;
+  /// UDP ports the media socket may take, inclusive. Every transport of
+  /// this [Sfu] shares one socket; it takes the first free port in the
+  /// range from a random start. [rtpPortMin] 0 takes any free port.
+  final int rtpPortMin;
+  final int rtpPortMax;
 
   /// Optional override for the host candidate address (for NAT / wildcard
   /// binds). Falls back to the host's first non-loopback IPv4.
@@ -41,7 +42,8 @@ class WebRTCTransportConfig {
 
   const WebRTCTransportConfig({
     required this.bindAddress,
-    required this.rtpBasePort,
+    this.rtpPortMin = 0,
+    this.rtpPortMax = 0,
     this.announceAddress,
     this.defaultVideoCodecs = const [],
     this.defaultAudioCodecs = const [],
@@ -59,16 +61,25 @@ class Sfu implements SessionProvider {
   /// sessionId → Session.
   final Map<String, Session> _sessions = {};
 
-  /// Monotonic counter feeding `rtpBasePort + _nextPortOffset`. We use
-  /// distinct ports per transport (publisher and subscriber are separate
-  /// PeerConnections, each with its own UDP socket).
-  int _nextPortOffset = 0;
+  Future<RtcUdpMux>? _mux;
+  RtcUdpMux? _boundMux;
 
   Sfu(this.config);
 
-  /// Allocate the next UDP port. Phase 8 (multi-isolate) will switch
-  /// this to bind on port 0 and read back the OS-picked port.
-  int allocatePort() => config.rtpBasePort + _nextPortOffset++;
+  /// The socket every transport of this SFU shares, bound on first use.
+  Future<RtcUdpMux> mux() {
+    final m = _mux ??=
+        bindMediaMux(config.bindAddress, config.rtpPortMin, config.rtpPortMax)
+            .then((m) => _boundMux = m);
+    // A failed bind is retried by the next caller.
+    m.then((_) {}, onError: (Object _) {
+      if (identical(_mux, m)) _mux = null;
+    });
+    return m;
+  }
+
+  /// The media port, once bound.
+  int? get mediaPort => _boundMux?.port;
 
   @override
   Session getSession(String sid) =>
@@ -88,6 +99,13 @@ class Sfu implements SessionProvider {
     final all = _sessions.values.toList();
     _sessions.clear();
     await Future.wait(all.map((s) => s.close()));
+    final m = _mux;
+    _mux = null;
+    if (m != null) {
+      try {
+        await (await m).close();
+      } catch (_) {}
+    }
   }
 }
 

@@ -16,7 +16,7 @@ void main() {
     final h = await runIonStyleSfuServer(
       ip: '127.0.0.1',
       port: 0,
-      rtpBase: 56900,
+      rtpPortMin: 0,
       announceIp: '127.0.0.1',
       // quiet: false intentionally so the 'cluster mode online' +
       // 'sfu listening' log.info branches execute (lines 260-273).
@@ -40,7 +40,7 @@ void main() {
     final h = await runIonStyleSfuServer(
       ip: '127.0.0.1',
       port: 0,
-      rtpBase: 56920,
+      rtpPortMin: 0,
       announceIp: '127.0.0.1',
       quiet: true,
     );

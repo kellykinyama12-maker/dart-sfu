@@ -61,7 +61,7 @@ void main() {
         () => runIonStyleSfuServer(
           ip: '127.0.0.1',
           port: 0,
-          rtpBase: 19500,
+          rtpPortMin: 0,
           quiet: true,
           clusterPeers: [
             ClusterPeer(id: 'a', host: '127.0.0.1', httpPort: 1, relayPort: 2),
@@ -77,7 +77,7 @@ void main() {
         () => runIonStyleSfuServer(
           ip: '127.0.0.1',
           port: 0,
-          rtpBase: 19510,
+          rtpPortMin: 0,
           quiet: true,
           clusterPeers: [
             ClusterPeer(id: 'a', host: '127.0.0.1', httpPort: 1, relayPort: 2),
@@ -93,7 +93,7 @@ void main() {
         () => runIonStyleSfuServer(
           ip: '127.0.0.1',
           port: 0,
-          rtpBase: 19520,
+          rtpPortMin: 0,
           quiet: true,
           clusterPeers: [
             ClusterPeer(id: 'a', host: '127.0.0.1', httpPort: 1, relayPort: 2),
@@ -115,7 +115,7 @@ void main() {
       handle = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 19600,
+        rtpPortMin: 0,
         quiet: true,
       );
       port = handle.port;
@@ -214,7 +214,7 @@ void main() {
       handle = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 19700,
+        rtpPortMin: 0,
         quiet: true,
         authToken: token,
       );

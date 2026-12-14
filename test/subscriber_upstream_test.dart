@@ -10,9 +10,9 @@ import 'package:pure_dart_webrtc/webrtc/webrtc.dart';
 import 'package:dart_sfu/dart_sfu.dart';
 import 'package:test/test.dart';
 
-Sfu _sfu({int rtpBase = 51900}) => Sfu(WebRTCTransportConfig(
+Sfu _sfu() => Sfu(WebRTCTransportConfig(
       bindAddress: InternetAddress.loopbackIPv4,
-      rtpBasePort: rtpBase,
+      rtpPortMin: 0,
       defaultVideoCodecs: [Vp8Codec()],
       defaultAudioCodecs: [PcmaCodec()],
     ));

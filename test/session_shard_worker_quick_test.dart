@@ -12,7 +12,7 @@ void main() {
     test('vp9 + h264 + pcma codec configs spawn cleanly', () async {
       final sfu = ShardedSfu(ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 56500,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
         videoCodecs: const [ShardCodec.vp9, ShardCodec.h264, ShardCodec.vp8],
@@ -31,7 +31,7 @@ void main() {
     test('SessionShard.close() drives the worker close dispatch', () async {
       final sfu = ShardedSfu(ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 56520,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
       ));
@@ -48,7 +48,7 @@ void main() {
     test('idle empty session is reaped automatically', () async {
       final sfu = ShardedSfu(ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 56540,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
         idleSessionTimeoutMs: 400,

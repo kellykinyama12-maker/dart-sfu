@@ -22,7 +22,7 @@ void main() {
       handle = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 19401,
+        rtpPortMin: 0,
         quiet: true,
       );
     });

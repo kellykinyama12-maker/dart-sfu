@@ -15,9 +15,9 @@ import 'package:pure_dart_webrtc/webrtc/webrtc.dart';
 import 'package:dart_sfu/dart_sfu.dart';
 import 'package:test/test.dart';
 
-Sfu _sfu({int rtpBase = 50500}) => Sfu(WebRTCTransportConfig(
+Sfu _sfu() => Sfu(WebRTCTransportConfig(
       bindAddress: InternetAddress.loopbackIPv4,
-      rtpBasePort: rtpBase,
+      rtpPortMin: 0,
       defaultVideoCodecs: [Vp8Codec()],
       defaultAudioCodecs: [PcmaCodec()],
     ));
@@ -66,7 +66,7 @@ void main() {
     late Router router;
 
     setUp(() {
-      sfu = _sfu(rtpBase: 50600);
+      sfu = _sfu();
       session = sfu.getSession('room-r');
       router = Router(peerId: 'pub1', session: session);
     });
@@ -172,7 +172,7 @@ void main() {
     late Sfu sfu;
 
     setUp(() {
-      sfu = _sfu(rtpBase: 50700);
+      sfu = _sfu();
     });
 
     tearDown(() async {
@@ -248,7 +248,7 @@ void main() {
     late Receiver published;
 
     setUp(() async {
-      sfu = _sfu(rtpBase: 50800);
+      sfu = _sfu();
       publisher = Peer(sfu);
       await publisher.join(
         sid: 'room-s',

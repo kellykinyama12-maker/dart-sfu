@@ -46,7 +46,7 @@ void main() {
     setUp(() {
       sfu = Sfu(WebRTCTransportConfig(
         bindAddress: InternetAddress.loopbackIPv4,
-        rtpBasePort: 52100,
+        rtpPortMin: 0,
         defaultVideoCodecs: [Vp8Codec()],
         defaultAudioCodecs: [PcmaCodec()],
       ));

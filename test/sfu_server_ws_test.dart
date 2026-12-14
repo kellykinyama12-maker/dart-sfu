@@ -105,7 +105,7 @@ void main() {
       handle = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 19800,
+        rtpPortMin: 0,
         quiet: true,
         maxPeersPerRoom: 2,
       );

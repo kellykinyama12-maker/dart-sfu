@@ -69,10 +69,8 @@ class Publisher {
       defaultVideoCodecs: cfg.defaultVideoCodecs,
       defaultAudioCodecs: cfg.defaultAudioCodecs,
     ));
-    final port = session.sfu.allocatePort();
-    final transport = await pc.bind(
-      cfg.bindAddress,
-      port,
+    final transport = await pc.bindMux(
+      await session.sfu.mux(),
       announceAddress: cfg.announceAddress,
     );
     final router = Router(peerId: peerId, session: session);

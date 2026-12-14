@@ -56,7 +56,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 18601,
-        rtpBase: 59000,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
       );
@@ -80,7 +80,7 @@ void main() {
       final owner = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: ownerPeer.httpPort,
-        rtpBase: 59100,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         clusterPeers: [ownerPeer, fakePeer, wrongPeer],
@@ -95,7 +95,7 @@ void main() {
       );
       final fakeSfu = Sfu(WebRTCTransportConfig(
         bindAddress: InternetAddress.loopbackIPv4,
-        rtpBasePort: 59400,
+        rtpPortMin: 0,
       ));
       final wrongHub = await UdpRelayHub.bind(
         bindAddress: InternetAddress.loopbackIPv4,

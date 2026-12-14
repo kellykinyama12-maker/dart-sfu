@@ -184,7 +184,6 @@ void stripAudioLevel(Uint8List rtp, int extId) {
   }
 }
 
-
 /// Phase B13 – Chrome / WebRTC `playout-delay` RTP header extension
 /// (`http://www.webrtc.org/experiments/rtp-hdrext/playout-delay`).
 ///

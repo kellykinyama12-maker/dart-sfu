@@ -41,10 +41,11 @@ class ShardConfig {
   /// Address the shard's UDP transports bind on.
   final String bindAddress;
 
-  /// First UDP port available to this shard. The shard's [Sfu]
-  /// allocates `rtpBasePort + i` per transport. The orchestrator must
-  /// hand out non-overlapping ranges per shard.
-  final int rtpBasePort;
+  /// UDP ports the shard's media socket may take (see
+  /// [WebRTCTransportConfig.rtpPortMin]). Shards share the range; each
+  /// binds one free port in it. [rtpPortMin] 0 takes any free port.
+  final int rtpPortMin;
+  final int rtpPortMax;
 
   /// Optional override for the host candidate IP.
   final String? announceAddress;
@@ -116,7 +117,8 @@ class ShardConfig {
   const ShardConfig({
     required this.sessionId,
     required this.bindAddress,
-    required this.rtpBasePort,
+    this.rtpPortMin = 0,
+    this.rtpPortMax = 0,
     this.announceAddress,
     this.videoCodecs = const [ShardCodec.vp8],
     this.audioCodecs = const [ShardCodec.pcmu],
@@ -635,7 +637,8 @@ class _ShardWorker {
   void start() {
     sfu = Sfu(WebRTCTransportConfig(
       bindAddress: InternetAddress(config.bindAddress),
-      rtpBasePort: config.rtpBasePort,
+      rtpPortMin: config.rtpPortMin,
+      rtpPortMax: config.rtpPortMax,
       announceAddress: config.announceAddress == null
           ? null
           : InternetAddress(config.announceAddress!),

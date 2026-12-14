@@ -85,7 +85,7 @@ void main() {
       owner = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: ownerPeer.httpPort,
-        rtpBase: 56000,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         clusterPeers: [ownerPeer, fakeAPeer],
@@ -98,7 +98,7 @@ void main() {
       );
       fakeASfu = Sfu(WebRTCTransportConfig(
         bindAddress: InternetAddress.loopbackIPv4,
-        rtpBasePort: 56300,
+        rtpPortMin: 0,
       ));
     });
 
@@ -177,7 +177,7 @@ void main() {
       owner = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: ownerPeer.httpPort,
-        rtpBase: 56000,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         clusterPeers: [ownerPeer, fakeAPeer, fakeBPeer],
@@ -190,7 +190,7 @@ void main() {
       );
       final fakeBSfu = Sfu(WebRTCTransportConfig(
         bindAddress: InternetAddress.loopbackIPv4,
-        rtpBasePort: 56400,
+        rtpPortMin: 0,
       ));
       addTearDown(() async {
         await fakeBHub.close();

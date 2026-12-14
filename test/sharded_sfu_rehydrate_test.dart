@@ -111,7 +111,7 @@ void main() {
     test('closeShard suppresses the worker close event for that sid', () async {
       final sfu = ShardedSfu(ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 56800,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
       ));

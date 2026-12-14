@@ -43,7 +43,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 55400,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         authToken: 'sekret',
@@ -57,7 +57,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 55410,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         authToken: 'sekret',
@@ -72,7 +72,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 55420,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         authToken: 'sekret',
@@ -91,7 +91,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 55430,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         maxRooms: 1,
@@ -125,7 +125,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 55440,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         maxRooms: 1,
@@ -147,7 +147,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 55450,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         authToken: 'sekret',

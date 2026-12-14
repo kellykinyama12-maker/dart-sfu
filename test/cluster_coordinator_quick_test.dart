@@ -25,7 +25,7 @@ void main() {
       );
       final sharded = ShardedSfu(ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 56000,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
       ));
@@ -51,7 +51,7 @@ void main() {
       );
       final sharded = ShardedSfu(ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 56020,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
       ));
@@ -112,7 +112,7 @@ void main() {
       );
       final sharded = ShardedSfu(ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 56040,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
       ));
@@ -167,7 +167,7 @@ void main() {
       );
       final sharded = ShardedSfu(ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 56060,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
       ));

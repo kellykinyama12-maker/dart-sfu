@@ -71,9 +71,9 @@ a=simulcast:send q;h
 a=msid:simStream simTrack
 ''';
 
-Sfu _sfu({int rtpBase = 50950}) => Sfu(WebRTCTransportConfig(
+Sfu _sfu() => Sfu(WebRTCTransportConfig(
       bindAddress: InternetAddress.loopbackIPv4,
-      rtpBasePort: rtpBase,
+      rtpPortMin: 0,
       defaultVideoCodecs: [Vp8Codec()],
       defaultAudioCodecs: [PcmaCodec()],
     ));
@@ -114,7 +114,7 @@ void main() {
     late Session session;
 
     setUp(() {
-      sfu = _sfu(rtpBase: 50950);
+      sfu = _sfu();
       session = sfu.getSession('room-bind');
     });
 
@@ -183,7 +183,7 @@ void main() {
     late RTCPeerConnection pc;
 
     setUp(() async {
-      sfu = _sfu(rtpBase: 51000);
+      sfu = _sfu();
       session = sfu.getSession('room-rid');
       pc = RTCPeerConnection(RTCConfiguration(
         defaultVideoCodecs: [Vp8Codec()],
@@ -231,7 +231,7 @@ void main() {
     late Sfu sfu;
 
     setUp(() {
-      sfu = _sfu(rtpBase: 51050);
+      sfu = _sfu();
     });
 
     tearDown(() async {

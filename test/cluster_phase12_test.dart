@@ -58,7 +58,7 @@ void main() {
       s1 = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: p1.httpPort,
-        rtpBase: 54000,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         clusterPeers: peers,
@@ -68,7 +68,7 @@ void main() {
       s2 = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: p2.httpPort,
-        rtpBase: 54200,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         clusterPeers: peers,

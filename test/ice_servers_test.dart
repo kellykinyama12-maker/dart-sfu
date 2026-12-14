@@ -23,9 +23,8 @@ void main() {
       ];
       final sharded = ShardedSfu(const ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 0,
-        announceAddress: '127.0.0.1',
-        portsPerShard: 4,
+        rtpPortMin: 0,
+        announceAddress: '127.0.0.1',
         quiet: true,
         iceServerUrls: urls,
       ));
@@ -53,7 +52,7 @@ void main() {
     test('default iceServerUrls is empty (no srflx gathering)', () {
       const tmpl = ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 0,
+        rtpPortMin: 0,
       );
       expect(tmpl.iceServerUrls, isEmpty);
     });
@@ -62,7 +61,7 @@ void main() {
       const cfg = ShardConfig(
         sessionId: 's',
         bindAddress: '127.0.0.1',
-        rtpBasePort: 0,
+        rtpPortMin: 0,
         iceServerUrls: ['stun:example.com:3478'],
       );
       expect(cfg.iceServerUrls, ['stun:example.com:3478']);

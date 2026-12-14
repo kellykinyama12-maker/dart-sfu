@@ -11,7 +11,8 @@ import 'package:dart_sfu/src/sfu_server.dart';
 Future<void> main(List<String> arguments) async {
   String ip = '0.0.0.0';
   int wsPort = 9090;
-  int rtpBase = 51000;
+  var rtpPortMin = 50000;
+  var rtpPortMax = 60000;
   String? announceIp;
   String? jwtSecret;
   Duration jwtTtl = const Duration(hours: 12);
@@ -25,8 +26,14 @@ Future<void> main(List<String> arguments) async {
       case '--ws-port':
         wsPort = int.parse(arguments[++i]);
         break;
-      case '--rtp-base':
-        rtpBase = int.parse(arguments[++i]);
+      case '--rtp-ports':
+        final r = arguments[++i].split('-');
+        rtpPortMin = int.parse(r.first);
+        rtpPortMax = int.parse(r.last);
+        break;
+      case '--rtp-base': // older form: the range runs to 65535
+        rtpPortMin = int.parse(arguments[++i]);
+        rtpPortMax = 65535;
         break;
       case '--announce-ip':
         announceIp = arguments[++i];
@@ -63,7 +70,8 @@ Future<void> main(List<String> arguments) async {
   final handle = await runIonStyleSfuServer(
     ip: ip,
     port: wsPort,
-    rtpBase: rtpBase,
+    rtpPortMin: rtpPortMin,
+    rtpPortMax: rtpPortMax,
     announceIp: announceIp,
     iceServerUrls: iceServerUrls,
     walkieAuth: auth,
@@ -79,7 +87,8 @@ walkie_sfu — ion-style SFU with in-memory user auth for the walkie-talkie demo
 Options:
   --ip <addr>               UDP/TCP bind address (default 0.0.0.0)
   --ws-port <port>          HTTP/WebSocket port (default 9090)
-  --rtp-base <port>         First UDP port for media (default 51000)
+  --rtp-ports <min-max>     UDP ports for media, one per room (default 50000-60000)
+  --rtp-base <port>         Same as --rtp-ports <port>-65535
   --announce-ip <addr>      IP put in SDP host candidate (auto-detect if unset)
   --jwt-secret <str>        HS256 secret. If unset, a random key is generated.
   --jwt-ttl-hours <h>       Token lifetime (default 12)

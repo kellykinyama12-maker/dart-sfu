@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 Sfu _sfu() => Sfu(WebRTCTransportConfig(
       bindAddress: InternetAddress.loopbackIPv4,
-      rtpBasePort: 40000,
+      rtpPortMin: 0,
     ));
 
 /// Build a minimal valid RTP packet (12 bytes) with the given SSRC + seq.

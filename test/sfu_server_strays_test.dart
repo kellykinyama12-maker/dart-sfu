@@ -14,7 +14,7 @@ void main() {
     final h = await runIonStyleSfuServer(
       ip: '127.0.0.1',
       port: 0,
-      rtpBase: 57000,
+      rtpPortMin: 0,
       announceIp: '127.0.0.1',
       // quiet: false so the log.warn('ws upgrade error', ...) runs.
     );
@@ -35,7 +35,7 @@ void main() {
     final h = await runIonStyleSfuServer(
       ip: '127.0.0.1',
       port: 0,
-      rtpBase: 57020,
+      rtpPortMin: 0,
       announceIp: '127.0.0.1',
       quiet: true,
     );

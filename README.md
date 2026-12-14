@@ -41,7 +41,7 @@ cd example/ion_style_sfu
 dart run bin/sfu_server.dart `
   --ip 0.0.0.0 `
   --ws-port 9091 `
-  --rtp-base 51000 `
+  --rtp-ports 50000-60000 `
   --announce-ip 10.100.53.178
 ```
 
@@ -51,8 +51,7 @@ Flags:
   network adapter can reach it).
 * `--ws-port 9091` — HTTP/WebSocket port (`/ws/<sid>`, `/stats`,
   `/metrics`, `/healthz`, `/admin/drain`).
-* `--rtp-base 51000` — first UDP port for media transports. Each
-  session reserves a 64-port slice (`51000–51063`, `51064–51127`, …).
+* `--rtp-ports 50000-60000` — UDP ports for media. Each session (shard) binds one free port in the range, shared by all its connections; ports that are taken or reserved by the OS are skipped.
 * `--announce-ip <your-LAN-IP>` — the IP put into the SDP host
   candidate. **Use the LAN IP from step 1**, not `127.0.0.1`. Loopback
   works only when both tabs and the SFU are on the same machine *and*
@@ -67,7 +66,7 @@ INFO  sfu listening {wsUrl=ws://10.100.53.178:9091/ws/<sessionId>, ...}
 ```
 
 If Windows Firewall pops up the first time, allow `dart.exe` on
-private networks (port 9091 + the UDP range starting at 51000).
+private networks (port 9091 + the UDP range 50000-60000).
 
 ### 3. Serve the browser client
 
@@ -135,7 +134,7 @@ To run two SFUs that cascade media across hosts:
 
 ```powershell
 # Node A
-dart run bin/sfu_server.dart --ip 0.0.0.0 --ws-port 9091 --rtp-base 51000 `
+dart run bin/sfu_server.dart --ip 0.0.0.0 --ws-port 9091 --rtp-ports 50000-60000 `
   --announce-ip 10.100.53.178 `
   --self-id a:9091 `
   --relay-port 9092 `
@@ -309,7 +308,7 @@ The full message set is documented at the top of
 ```powershell
 cd example\ion_style_sfu
 dart pub get
-dart run bin\sfu_server.dart --ip 0.0.0.0 --ws-port 9090 --rtp-base 51000
+dart run bin\sfu_server.dart --ip 0.0.0.0 --ws-port 9090 --rtp-ports 50000-60000
 ```
 
 CLI flags exposed by [`bin/sfu_server.dart`](bin/sfu_server.dart):
@@ -318,7 +317,7 @@ CLI flags exposed by [`bin/sfu_server.dart`](bin/sfu_server.dart):
 |---|---|---|
 | `--ip` | `0.0.0.0` | Bind address for the WS listener and every UDP transport |
 | `--ws-port` | `9090` | TCP port for HTTP/WebSocket signaling |
-| `--rtp-base` | `51000` | First UDP port for media transports; each PC consumes one |
+| `--rtp-ports` | `50000-60000` | UDP ports for media; each session binds one free port in the range (`--rtp-base N` = `N-65535`) |
 | `--announce-ip` | first non-loopback IPv4 | Host candidate IP advertised in SDP (override for NAT) |
 | `--auth-token` | _(unset)_ | If set, every WS upgrade and HTTP control endpoint must present `Authorization: Bearer <token>` (or `?token=` query) |
 | `--max-peers-per-room` | `0` (unlimited) | Hard cap; the (N+1)-th `join` is rejected with a control error |
@@ -442,12 +441,12 @@ the `cluster:` prefix; the cascade refuses to re-cascade those.
 
 ```powershell
 # node A
-dart run bin\sfu_server.dart --self-id A --ws-port 9090 --rtp-base 51000 `
+dart run bin\sfu_server.dart --self-id A --ws-port 9090 --rtp-ports 50000-60000 `
   --relay-port 60000 --relay-secret super-secret `
   --peers "A@127.0.0.1:9090:60000,B@127.0.0.1:9091:60001"
 
 # node B
-dart run bin\sfu_server.dart --self-id B --ws-port 9091 --rtp-base 52000 `
+dart run bin\sfu_server.dart --self-id B --ws-port 9091 --rtp-ports 50000-60000 `
   --relay-port 60001 --relay-secret super-secret `
   --peers "A@127.0.0.1:9090:60000,B@127.0.0.1:9091:60001"
 ```
@@ -512,7 +511,7 @@ and forces ~5 800 fresh `Uint8List` allocations — the A/B baseline.
 - The bundled signaling server now spawns one worker isolate per
   session ([`SessionShard`](lib/src/session_shard.dart) +
   [`ShardedSfu`](lib/src/sharded_sfu.dart)); each shard owns its own
-  `Sfu`, PCs, and a 64-port UDP slice carved out of `--rtp-base`.
+  `Sfu`, PCs, and one UDP media port from `--rtp-ports`.
   This changes operational characteristics: stats are aggregated
   across shards, and there is no longer a single in-process
   `Session` you can poke at from main-isolate code (use

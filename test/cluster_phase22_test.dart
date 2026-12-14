@@ -70,7 +70,7 @@ void main() {
       final ownerSfu = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: ownerPeer.httpPort,
-        rtpBase: 62000,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         clusterPeers: [ownerPeer, otherPeer],
@@ -80,7 +80,7 @@ void main() {
       final otherSfu = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: otherPeer.httpPort,
-        rtpBase: 62300,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         clusterPeers: [ownerPeer, otherPeer],

@@ -17,7 +17,7 @@ void main() {
     test('ShardedSfu enforces maxSessions and counts rejections', () async {
       final sharded = ShardedSfu(const ShardConfigTemplate(
         bindAddress: '127.0.0.1',
-        rtpBasePort: 19301,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
         maxSessions: 2,
@@ -47,7 +47,7 @@ void main() {
       final shard = await SessionShard.spawn(const ShardConfig(
         sessionId: 'capped',
         bindAddress: '127.0.0.1',
-        rtpBasePort: 19305,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
         maxPeersPerSession: 2,

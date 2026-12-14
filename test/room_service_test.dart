@@ -47,7 +47,7 @@ void main() {
     handle = await runIonStyleSfuServer(
       ip: '127.0.0.1',
       port: 0,
-      rtpBase: 58000,
+      rtpPortMin: 0,
       announceIp: '127.0.0.1',
       quiet: true,
       authToken: token,

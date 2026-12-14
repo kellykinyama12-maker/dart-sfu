@@ -35,7 +35,7 @@ void main() {
   group('ShardedSfu', () {
     ShardConfigTemplate template({int port = 54700}) => ShardConfigTemplate(
           bindAddress: '127.0.0.1',
-          rtpBasePort: port,
+          rtpPortMin: 0,
           announceAddress: '127.0.0.1',
           quiet: true,
         );
@@ -62,7 +62,7 @@ void main() {
   group('SessionShard worker dispatch', () {
     ShardConfigTemplate template({int port = 54720}) => ShardConfigTemplate(
           bindAddress: '127.0.0.1',
-          rtpBasePort: port,
+          rtpPortMin: 0,
           announceAddress: '127.0.0.1',
           quiet: true,
         );

@@ -2,12 +2,8 @@
 // signaling server should hold; spawns and reaps one [SessionShard]
 // per session id.
 //
-// Each shard owns a non-overlapping slice of UDP ports starting at
-// `rtpBasePort + slot * portsPerShard`. The orchestrator hands out
-// slots monotonically; freed slots are not currently reused (Dart
-// transports are short-lived enough that exhausting the 16-bit port
-// space requires sustained churn — when that becomes a real concern
-// we can add a free-list).
+// Each shard binds one media port of its own in the shared RTP port
+// range (see bindMediaMux), so ports are freed with the shard.
 
 import 'dart:async';
 import 'dart:io';
@@ -20,11 +16,13 @@ import 'stats/stats.dart';
 /// allocated port slot.
 class ShardConfigTemplate {
   final String bindAddress;
-  final int rtpBasePort;
+
+  /// RTP port range shared by the shards; see [ShardConfig.rtpPortMin].
+  final int rtpPortMin;
+  final int rtpPortMax;
   final String? announceAddress;
   final List<ShardCodec> videoCodecs;
   final List<ShardCodec> audioCodecs;
-  final int portsPerShard;
   final bool quiet;
 
   /// Phase 15 — propagated as [ShardConfig.bridgeIdleTimeoutMs].
@@ -60,11 +58,11 @@ class ShardConfigTemplate {
 
   const ShardConfigTemplate({
     required this.bindAddress,
-    required this.rtpBasePort,
+    this.rtpPortMin = 0,
+    this.rtpPortMax = 0,
     this.announceAddress,
     this.videoCodecs = const [ShardCodec.vp8],
     this.audioCodecs = const [ShardCodec.pcmu],
-    this.portsPerShard = 64,
     this.quiet = false,
     this.bridgeIdleTimeoutMs,
     this.bridgeKeepaliveMs,
@@ -90,7 +88,6 @@ class ShardedSfu {
   final ShardConfigTemplate template;
   final Map<String, SessionShard> _shards = {};
   final Map<String, Future<SessionShard>> _spawning = {};
-  int _nextSlot = 0;
   bool _closed = false;
 
   /// Optional global event listener, invoked for *every* shard's
@@ -139,11 +136,11 @@ class ShardedSfu {
       throw SfuOverloadedException(
           'session cap reached ($cap) — cannot spawn $sessionId');
     }
-    final slot = _nextSlot++;
     final base = ShardConfig(
       sessionId: sessionId,
       bindAddress: template.bindAddress,
-      rtpBasePort: template.rtpBasePort + slot * template.portsPerShard,
+      rtpPortMin: template.rtpPortMin,
+      rtpPortMax: template.rtpPortMax,
       announceAddress: template.announceAddress,
       videoCodecs: template.videoCodecs,
       audioCodecs: template.audioCodecs,

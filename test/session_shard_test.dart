@@ -20,7 +20,7 @@ import 'package:test/test.dart';
 ShardConfig _cfg(String sid, {int port = 53000}) => ShardConfig(
       sessionId: sid,
       bindAddress: '127.0.0.1',
-      rtpBasePort: port,
+      rtpPortMin: 0,
       announceAddress: '127.0.0.1',
       quiet: true,
     );
@@ -104,9 +104,10 @@ void main() {
   });
 
   group('ShardedSfu (Phase 11)', () {
-    ShardConfigTemplate template({int port = 54000}) => ShardConfigTemplate(
+    ShardConfigTemplate template({int min = 0, int max = 0}) => ShardConfigTemplate(
           bindAddress: '127.0.0.1',
-          rtpBasePort: port,
+          rtpPortMin: min,
+          rtpPortMax: max,
           announceAddress: '127.0.0.1',
           quiet: true,
         );
@@ -125,7 +126,7 @@ void main() {
     });
 
     test('concurrent getOrCreate dedupes', () async {
-      final sfu = ShardedSfu(template(port: 54100));
+      final sfu = ShardedSfu(template());
       addTearDown(sfu.close);
       final fs = [for (var i = 0; i < 5; i++) sfu.getOrCreate('X')];
       final all = await Future.wait(fs);
@@ -135,17 +136,18 @@ void main() {
       }
     });
 
-    test('hands out non-overlapping port slots', () async {
-      final sfu = ShardedSfu(template(port: 54200));
+    test('every shard gets the template''s port range', () async {
+      final sfu = ShardedSfu(template(min: 40000, max: 40100));
       addTearDown(sfu.close);
       final a = await sfu.getOrCreate('a');
       final b = await sfu.getOrCreate('b');
-      expect(a.config.rtpBasePort, 54200);
-      expect(b.config.rtpBasePort, 54264); // 54200 + 1*64
+      for (final s in [a, b]) {
+        expect((s.config.rtpPortMin, s.config.rtpPortMax), (40000, 40100));
+      }
     });
 
     test('aggregateSnapshotJson sums across shards', () async {
-      final sfu = ShardedSfu(template(port: 54400));
+      final sfu = ShardedSfu(template());
       addTearDown(sfu.close);
       final a = await sfu.getOrCreate('a');
       final b = await sfu.getOrCreate('b');
@@ -159,7 +161,7 @@ void main() {
     });
 
     test('aggregateSnapshot rehydrates into a SfuStatsSnapshot', () async {
-      final sfu = ShardedSfu(template(port: 54500));
+      final sfu = ShardedSfu(template());
       addTearDown(sfu.close);
       final a = await sfu.getOrCreate('only');
       await a.join('alice');
@@ -172,7 +174,7 @@ void main() {
     });
 
     test('idle shard is reaped from the registry', () async {
-      final sfu = ShardedSfu(template(port: 54600));
+      final sfu = ShardedSfu(template());
       addTearDown(sfu.close);
       final s = await sfu.getOrCreate('reap-me');
       await s.join('alice');
@@ -183,7 +185,7 @@ void main() {
     });
 
     test('close() shuts every shard down and rejects new spawns', () async {
-      final sfu = ShardedSfu(template(port: 54700));
+      final sfu = ShardedSfu(template());
       await sfu.getOrCreate('a');
       await sfu.getOrCreate('b');
       await sfu.close();

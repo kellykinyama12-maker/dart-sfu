@@ -44,14 +44,21 @@ is single-server.
 
 ## Phases
 
-1. **Media ports.**
+1. **Media ports.** ✅
    - Each shard serves all its peer connections through one `RtcUdpMux`
-     socket, taken from `--rtp-port-range`; unbindable ports are skipped.
-   - Every test binds ephemeral ports, which fixes the 17 environmental
-     failures.
-   - Check that dart-webrtc's UDP send path survives Windows refusing sends
-     (dart-turn-server Phase 6 found that bug in its own code and in
-     `DtlsServer`). Fix it in dart-webrtc if needed (W17).
+     socket (`Sfu.mux()`, `bindMediaMux`), taken from `--rtp-ports`
+     (default 50000-60000) from a random start; ports that are taken or
+     reserved by the OS are skipped. Binds are exclusive. A failed bind is
+     retried on next use. Ports are freed with the shard, which also fixes
+     the old slot allocator running past 65535 after ~1000 sessions.
+     `--rtp-base N` still works and means `N-65535`.
+   - Every test binds ephemeral ports: 584 pass, none fail.
+   - dart-webrtc did lose refused sends: W17 (`41d5ee4`) queues and retries
+     them in `RtcUdpTransport`/`RtcUdpMux` (a 500-datagram burst lost
+     ~25%) and drains every pending datagram per read event.
+   - Mutation: 12 mutants, 2 equivalent survivors (dropping the
+     `max < min`/`min < 1` checks - `Random.nextInt`/`bind` still throw
+     `ArgumentError`; the checks only give a clearer message).
 2. **Correctness bugs and hot-path hygiene.**
    - A two-client end-to-end test with dart-webrtc peers on 127.0.0.1 and
      127.0.0.2, both publishing and both receiving (NEXT-SESSION #1).

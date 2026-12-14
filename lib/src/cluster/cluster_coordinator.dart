@@ -115,7 +115,8 @@ class ClusterCoordinator {
       return ShardConfig(
         sessionId: base.sessionId,
         bindAddress: base.bindAddress,
-        rtpBasePort: base.rtpBasePort,
+        rtpPortMin: base.rtpPortMin,
+        rtpPortMax: base.rtpPortMax,
         announceAddress: base.announceAddress,
         videoCodecs: base.videoCodecs,
         audioCodecs: base.audioCodecs,

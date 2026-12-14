@@ -49,7 +49,7 @@ void main() {
       handle = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 56600,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
       );
@@ -157,7 +157,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 56700,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         maxSessions: 1,
@@ -185,7 +185,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '127.0.0.1',
         port: 0,
-        rtpBase: 56720,
+        rtpPortMin: 0,
         announceIp: '127.0.0.1',
         quiet: true,
         maxPeersPerSession: 1,
@@ -222,7 +222,7 @@ void main() {
       final h = await runIonStyleSfuServer(
         ip: '0.0.0.0',
         port: 0,
-        rtpBase: 56740,
+        rtpPortMin: 0,
         // announceIp: null intentionally — drives _firstNonLoopbackIPv4
         quiet: true,
       );

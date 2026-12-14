@@ -18,7 +18,7 @@ void main() {
       final shard = await SessionShard.spawn(const ShardConfig(
         sessionId: 'born-empty',
         bindAddress: '127.0.0.1',
-        rtpBasePort: 19501,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
         idleSessionTimeoutMs: 400,
@@ -43,7 +43,7 @@ void main() {
       final shard = await SessionShard.spawn(const ShardConfig(
         sessionId: 'busy',
         bindAddress: '127.0.0.1',
-        rtpBasePort: 19505,
+        rtpPortMin: 0,
         announceAddress: '127.0.0.1',
         quiet: true,
         idleSessionTimeoutMs: 300,

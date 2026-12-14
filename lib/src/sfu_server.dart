@@ -121,7 +121,8 @@ class IonSfuServerHandle {
 Future<IonSfuServerHandle> runIonStyleSfuServer({
   String ip = '0.0.0.0',
   int port = 9090,
-  int rtpBase = 51000,
+  int rtpPortMin = 50000,
+  int rtpPortMax = 60000,
   String? announceIp,
   bool quiet = false,
   // Phase 10 — production knobs.
@@ -189,7 +190,8 @@ Future<IonSfuServerHandle> runIonStyleSfuServer({
 
   final sharded = ShardedSfu(ShardConfigTemplate(
     bindAddress: ip,
-    rtpBasePort: rtpBase,
+    rtpPortMin: rtpPortMin,
+    rtpPortMax: rtpPortMax,
     announceAddress: advertisedIp,
     quiet: quiet,
     bridgeIdleTimeoutMs: bridgeIdleTimeoutMs,
@@ -275,7 +277,7 @@ Future<IonSfuServerHandle> runIonStyleSfuServer({
   if (!quiet) {
     log.info('sfu listening', {
       'wsUrl': 'ws://$advertisedIp:${http.port}/ws/<sessionId>',
-      'rtpBase': rtpBase,
+      'rtpPorts': '$rtpPortMin-$rtpPortMax',
       'announce': advertisedIp,
     });
   }
